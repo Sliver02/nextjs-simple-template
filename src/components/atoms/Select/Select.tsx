@@ -4,7 +4,7 @@ import { Select as SelectPrimitive } from "@base-ui/react/select";
 import classNames from "classnames";
 import { useState } from "react";
 import styles from "./Select.module.scss";
-import { IoChevronDown } from "react-icons/io5";
+import { ChevronDown } from "lucide-react";
 
 export interface SelectOption {
 	value: string;
@@ -65,7 +65,7 @@ export const Select = ({
 						<SelectPrimitive.Value />
 					</span>
 					<span aria-hidden className={styles.chevron}>
-						<IoChevronDown />
+						<ChevronDown />
 					</span>
 				</SelectPrimitive.Trigger>
 				<SelectPrimitive.Portal>

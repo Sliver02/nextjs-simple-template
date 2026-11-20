@@ -3,7 +3,7 @@
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
 import classNames from "classnames";
 import { useState } from "react";
-import { IoChevronDown } from "react-icons/io5";
+import { ChevronDown } from "lucide-react";
 import styles from "./Autocomplete.module.scss";
 
 export interface AutocompleteOption {
@@ -112,7 +112,7 @@ export const Autocomplete = ({
 						className={styles.chevronButton}
 						aria-label="Toggle options"
 					>
-						<IoChevronDown className={styles.chevronIcon} />
+						<ChevronDown className={styles.chevronIcon} />
 					</AutocompletePrimitive.Trigger>
 				</AutocompletePrimitive.InputGroup>
 				<AutocompletePrimitive.Portal>
