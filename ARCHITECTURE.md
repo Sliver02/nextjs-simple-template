@@ -1,5 +1,8 @@
 # Architecture
 
+This document is the canonical rulebook for `nextjs-simple-template` and every project
+built on it — read it before adding or changing code.
+
 ## Design system — two-layer tokens
 
 Tokens live in `src/designSystem/globals.scss` and follow a strict two-layer rule:
@@ -25,7 +28,7 @@ Typography tokens (`--font-body`, `--font-heading`) default to `system-ui`. Over
 
 ## SCSS modules
 
-Every component owns `ComponentName.tsx` + `ComponentName.module.scss`. Global design system files are imported via relative paths — `sassOptions.includePaths` is a [known unresolved bug](https://github.com/vercel/next.js/issues/60088) in Turbopack (Next.js 16's default bundler):
+Every component owns `ComponentName.tsx` + `ComponentName.module.scss` + a named-export `index.ts` barrel. Global design system files are imported via relative paths — `sassOptions.includePaths` is a [known unresolved bug](https://github.com/vercel/next.js/issues/60088) in Turbopack (Next.js 16's default bundler):
 
 ```scss
 // atoms/Grid/Col/Col.module.scss — 4 levels from src/
@@ -83,6 +86,10 @@ Global text utility classes (applied as plain class strings, not module refs):
 
 For colors, always reference semantic tokens (`var(--color-text)`, `var(--color-primary)`) — never palette primitives (`var(--palette-neutral-900)`) or raw hex values.
 
+**Compose class names with `classnames`** — never template literals.
+
+**Reuse the `Card` atom instead of hand-rolling a card.** Before adding a raised-surface `<div>` with its own padding/radius/shadow, check `atoms/Card`. Wrap it and pass a `className` for project-specific overrides (radius, shadow, background token) — don't recreate the scaffolding (flex layout, base padding, border) the atom already provides.
+
 ## Atomic design
 
 ```
@@ -105,7 +112,7 @@ import Button from "@/components/atoms/Button/Button";
 
 ## Base-UI primitives
 
-Accessible headless primitives from `@base-ui/react` are wrapped in thin adapter components. State is styled exclusively via `data-[state]` attributes in SCSS — no JS class toggling:
+Accessible headless primitives from `@base-ui/react` are wrapped in thin adapter components (Button, Input, Checkbox, Select, Autocomplete, Dropdown). State is styled exclusively via `data-[state]` attributes in SCSS — no JS class toggling:
 
 ```scss
 // Button
@@ -123,6 +130,16 @@ Accessible headless primitives from `@base-ui/react` are wrapped in thin adapter
 	transform: rotate(180deg);
 }
 ```
+
+## Icons
+
+Icons come from `lucide-react` only. Do not add `react-icons`, `@mui/icons-material`, or any other icon library. Brand and social logos (Instagram, …) are not part of lucide-react — add them as inline-SVG components under `atoms/`.
+
+## Internal navigation — RouteEnum
+
+All internal link targets are centralized in `src/common/routeEnum.ts` (`RouteEnum`), including hash anchors (`/#contact`). Never hardcode path strings in components — import `RouteEnum` and navigate with `Link` from `@/i18n/routing`.
+
+`RouteEnum` may also hold non-page targets (`mailto:`, external URLs, `#anchors`). Exclude those from `PageRoute` in `seoContent.ts` so they never get metadata or a sitemap entry.
 
 ## i18n routing
 
@@ -214,6 +231,30 @@ Classes generated at build time for each breakpoint × each prop:
 
 `Row` passes `gap` as an inline CSS variable; `Col` reads it. This keeps gap values dynamic without generating a combinatorial class matrix.
 
+## Images — blur-up placeholders
+
+Photography uses Next.js `<Image placeholder="blur">`. **Always import the image** — Next then generates the blur data at build time. There is nothing to maintain by hand:
+
+```tsx
+import heroImage from "@public/images/hero.jpg";
+
+<Image src={heroImage} placeholder="blur" fill />;
+```
+
+Components that render photography therefore take `StaticImageData`, not a path string, and the call site owns the import. The `@public/*` alias keeps those imports readable.
+
+A component that paints a plain CSS background instead of using `next/image` can layer both URLs off the same import — the placeholder sits underneath:
+
+```tsx
+style={{ backgroundImage: `url(${image.src}), url(${image.blurDataURL})` }}
+```
+
+**Never pass a path to `blurDataURL`.** It must be a `data:` URI. A path such as `/images/foo_placeholder.jpg` appears to work under `next dev` but renders nothing in a production build: `next/image` wraps the value in an SVG data URI, and an SVG loaded as an image cannot fetch external resources. Static imports avoid the problem entirely, and also give Next the blur dimensions it needs to set the placeholder's `viewBox` so the blur matches the image's aspect ratio.
+
+Static imports supply intrinsic `width`/`height` too. Pass explicit values only to force a different box than the source aspect ratio (e.g. cropping mixed sources to one ratio with `object-fit: cover`).
+
+Images referenced from `openGraph` metadata stay plain absolute URL strings — those are consumed by external crawlers, not by `next/image`.
+
 ## Contact form flow
 
 ```
@@ -247,3 +288,5 @@ Never use default exports from barrel files. Always use named exports:
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 ```
+
+The email templates under `common/emailTemplates/` are the deliberate exception (default export, rendered via `renderToStaticMarkup`).
