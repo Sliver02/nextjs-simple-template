@@ -121,8 +121,35 @@ p {
 		font-weight: 700;
 	}
 
+	&--semibold {
+		font-weight: 600;
+	}
+
 	&--italic {
 		font-style: italic;
+	}
+
+	// Heading typeface on a non-heading element (wordmarks, display numbers).
+	&--font-heading {
+		font-family: var(--font-heading);
+	}
+
+	// Uppercase labels (table headers, wordmarks, …): one tracking value site-wide.
+	&--uppercase {
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	// Semantic text colours. Surface colours (inverse, tag text) are set once by
+	// the surface, not per text element.
+	&--color {
+		&-primary {
+			color: var(--color-primary);
+		}
+
+		&-secondary {
+			color: var(--color-text-secondary);
+		}
 	}
 
 	&--line-height {
@@ -137,5 +164,19 @@ p {
 		&-loose {
 			line-height: 2;
 		}
+	}
+}
+
+// Small uppercase label that sits above a heading. Colour comes from the
+// surface or a .text--color-* class.
+.text--eyebrow {
+	font-family: var(--font-body);
+	@include utils.toRem(font-size, variables.$font-sm);
+	font-weight: 600;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+
+	+ :is(h1, h2, h3, h4) {
+		margin-top: 0.75rem;
 	}
 }
